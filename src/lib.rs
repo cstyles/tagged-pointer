@@ -24,13 +24,13 @@ impl<T: ?Sized> Clone for Pointer<'_, T> {
     }
 }
 
-impl<'a, T: Hash + ?Sized> Hash for Pointer<'a, T> {
+impl<T: Hash + ?Sized> Hash for Pointer<'_, T> {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
         self.as_ref().hash(state)
     }
 }
 
-impl<'a, T: PartialEq + ?Sized> PartialEq for Pointer<'a, T> {
+impl<T: PartialEq + ?Sized> PartialEq for Pointer<'_, T> {
     fn eq(&self, other: &Self) -> bool {
         self.as_ref() == other.as_ref()
     }
@@ -92,19 +92,19 @@ impl<'a, T: ?Sized> From<&'a T> for Pointer<'a, T> {
     }
 }
 
-impl<'a, T: ?Sized> AsRef<T> for Pointer<'a, T> {
+impl<T: ?Sized> AsRef<T> for Pointer<'_, T> {
     fn as_ref(&self) -> &T {
         self
     }
 }
 
-impl<'a, T: ?Sized> Borrow<T> for Pointer<'a, T> {
+impl<T: ?Sized> Borrow<T> for Pointer<'_, T> {
     fn borrow(&self) -> &T {
         self
     }
 }
 
-impl<'a, T: ?Sized> Deref for Pointer<'a, T> {
+impl<T: ?Sized> Deref for Pointer<'_, T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
