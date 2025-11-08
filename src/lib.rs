@@ -1,3 +1,4 @@
+use std::borrow::Borrow;
 use std::fmt::{Debug, Display};
 use std::hash::Hash;
 use std::marker::PhantomData;
@@ -93,6 +94,12 @@ impl<'a, T: ?Sized> From<&'a T> for Pointer<'a, T> {
 
 impl<'a, T: ?Sized> AsRef<T> for Pointer<'a, T> {
     fn as_ref(&self) -> &T {
+        self
+    }
+}
+
+impl<'a, T: ?Sized> Borrow<T> for Pointer<'a, T> {
+    fn borrow(&self) -> &T {
         self
     }
 }
