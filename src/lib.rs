@@ -24,6 +24,10 @@ impl<T: ?Sized> Clone for Pointer<'_, T> {
     }
 }
 
+// Manually implement these because `NonNull` is neither `Send` nor `Sync`.
+unsafe impl<T: ?Sized + Send> Send for Pointer<'_, T> {}
+unsafe impl<T: ?Sized + Sync> Sync for Pointer<'_, T> {}
+
 impl<T: Hash + ?Sized> Hash for Pointer<'_, T> {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
         self.as_ref().hash(state)
@@ -214,5 +218,25 @@ mod tests {
         assert_eq!(std::mem::size_of_val(&Pointer::from_str("str")), 16);
         assert_eq!(std::mem::size_of_val(&Pointer::from_ref("str")), 16);
         assert_eq!(std::mem::size_of_val(&Pointer::from_ref(&"&str")), 8);
+    }
+
+    #[test]
+    fn send() {
+        let ptr1 = Pointer::from_str(DISPLAY);
+
+        // Send ptr1 to a different thread (and back again).
+        let ptr2 = std::thread::spawn(move || ptr1).join().unwrap();
+
+        assert_eq!(ptr1, ptr2);
+    }
+
+    #[test]
+    fn sync() {
+        let ptr1 = Pointer::from_str(DISPLAY);
+
+        // Share &ptr1 with a different thread.
+        let &ptr2 = std::thread::scope(|s| s.spawn(|| &ptr1).join().unwrap());
+
+        assert_eq!(ptr1, ptr2);
     }
 }
